@@ -1,0 +1,42 @@
+#!name=爱奇艺去广告
+#!desc=移除开屏广告、焦点图广告、瀑布流广告、搜索页面广告、移除青少年弹窗，精简底栏和我的页面。
+#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!homepage=https://hub.kelee.one
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/iQiYi_Video.png
+#!category=去广告
+
+[Rule]
+IP-CIDR, 103.44.59.54/32, REJECT, no-resolve
+IP-CIDR, 111.63.147.158/32, REJECT, no-resolve
+IP-CIDR, 116.211.198.237/32, REJECT, no-resolve
+DOMAIN-SUFFIX, cupid.iqiyi.com, DIRECT
+DOMAIN, api.iqiyi.com, REJECT
+DOMAIN, access.if.iqiyi.com, REJECT
+
+[Body Rewrite]
+http-response-jq (?i)^https:\/\/cards\.iqiyi\.com\/views_home\/3\.0\/qy_home\? 'delpaths([["base", "statistics"]])'
+http-response-jq (?i)^https:\/\/cards\.iqiyi\.com\/views_home\/3\.0\/qy_home\? 'delpaths([path(.cards[] | select(.alias_name | IN("focus", "ad_mobile_flow", "ad_trueview")))])'
+http-response-jq (?i)^https:\/\/cards\.iqiyi\.com\/views_category\/3\.0\/category_home\? 'delpaths([path(.base.statistics | select(.ad_str)), path(.cards[] | select(.alias_name | IN("entrence_focus", "ad_trueview")))])'
+http-response-jq (?i)^https:\/\/cards\.iqiyi\.com\/waterfall(-plt)?\/3\.0\/feed\? 'delpaths([path(.base.statistics | select(.ad_str)), path(.. | select(.block_class?))])'
+http-response-jq (?i)^https:\/\/cards\.iqiyi\.com\/views_plt\/3\.0\/player_tabs_v2\? 'delpaths([["kv_pair", "activity_tab"]])'
+http-response-jq (?i)^https:\/\/cards\.iqiyi\.com\/views_plt\/3\.0\/player_tabs_v2\? 'delpaths([path(.cards[] | select(.alias_name | IN("play_vip_promotion", "play_detail_tag", "play_chat_entrance", "play_ad_no_vip", "play_vertical_short_video", "play_rap_custom", "play_topical_tab", "play_vertical", "play_water_fall_like"))), path(.. | select(.block_class?))])'
+http-response-jq (?i)^https:\/\/cards\.iqiyi\.com\/views_search\/3\.0\/hot_query_search\? '.cards |= [.[] | select(.alias_name as $name | $name != "ad_trueview" and $name != "ad_mobile_flow" and $name != "search_mid_text_ad")] | if .base.statistics.ad_str? then delpaths([["base", "statistics"]]) else . end'
+http-response-jq (?i)^https?:\/\/comment-card\.iqiyi\.com\/views_comment\/3\.0\/long_video_comments\? '.cards |= [.[] | select(has("alias_name"))]'
+http-response-jq (?i)^https?:\/\/iface2\.iqiyi\.com\/views_menus\/3\.0\/bottom_theme\? 'delpaths([["theme_list"]])'
+http-response-jq (?i)^https?:\/\/iface2\.iqiyi\.com\/views_menus\/3\.0\/bottom_theme\? '.cards |= [.[] | .items |= [.[] | select(.other.bottom_tab_type | IN("rec", "my"))]]'
+http-response-jq (?i)^https?:\/\/iface2\.iqiyi\.com\/views_menus\/3\.0\/home_top_menu\? '.nav_group_data[].nav_list |= [.[] | select(. | IN("0", "2", "1007", "1", "6", "3"))]'
+http-response-jq (?i)^https?:\/\/iface2\.iqiyi\.com\/fusion\/3\.0\/common_switch\? 'delpaths([["content", "resource", "cast_device_ad"]])'
+http-response-jq (?i)^https?:\/\/iface2\.iqiyi\.com\/fusion\/3\.0\/common_switch\? '.content.switchs.app_ad.app_ad_enable |= 0 | .content.switchs.app_ad.app_ad_duration |= 0 | .content.switchs.ios_tech.kPreadAdHintSwitch |= 0 | .content.switchs.ios_tech.ad_download |= 0 | .content.switchs.m_qiyi_ios_tech.KFocusAdVideoPlayTimesIn4G |= 0'
+http-response-jq (?i)^https?:\/\/(kjp|t7z)\.cupid\.iqiyi\.com\/mixer\? 'delpaths([["adSlots"]])'
+http-response-jq (?i)^https?:\/\/search\.video\.iqiyi\.com\/q\? 'delpaths([["data"]])'
+http-response-jq (?i)^https?:\/\/iface2\.iqiyi\.com\/aggregate\/3\.0\/getMyMenus\? '.data |= [.[] | select(.statistic.block != "wd_liebiao_2") | select(all(.menuList[]?.statistic2.block; . != "wd_liebiao_3"))]'
+
+[Map Local]
+(?i)^https?:\/\/iface2\.iqiyi\.com\/control\/3\.0\/init_proxy\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
+(?i)^https?:\/\/act\.vip\.iqiyi\.com\/interact\/api\/v2\/show\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
+(?i)^https?:\/\/iface2\.iqiyi\.com\/ivos\/interact\/video\/data\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
+(?i)^https?:\/\/iface2\.iqiyi\.com\/video\/3\.0\/v_interface_proxy\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
+(?i)^https?:\/\/iface2\.iqiyi\.com\/views_pop\/3\.0\/pop_control\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
+
+[MITM]
+hostname = %APPEND% -i.vip.iqiyi.com, *.iqiyi.com

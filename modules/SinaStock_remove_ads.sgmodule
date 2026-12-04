@@ -1,0 +1,24 @@
+#!name=新浪财经去广告
+#!desc=移除开屏广告、弹窗广告、横幅广告、信息流广告，精简我的页面。
+#!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md]
+#!homepage=https://hub.kelee.one
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/SinaStock.png
+#!category=去广告
+
+[Body Rewrite]
+http-response-jq (?i)^https:\/\/news\.cj\.sina\.cn\/app\/v1\/news724\/list\? 'delpaths([["result", "data", "ad"]])'
+http-response-jq (?i)^https:\/\/app\.cj\.sina\.com\.cn\/apps\/api\/user\/center\? '.result.data |= (to_entries | [.[] | select(.key | IN("button", "account", "balance"))] | from_entries)'
+http-response-jq (?i)^https:\/\/news\.cj\.sina\.cn\/toutiao\/content\? '.result.data[]? |= delpaths([["ad"], ["report"]])'
+http-response-jq (?i)^https:\/\/app\.cj\.sina\.com\.cn\/api\/deal\/index\? 'delpaths([["data", "banner"]])'
+http-response-jq (?i)^https:\/\/app\.cj\.sina\.com\.cn\/clientSetting\/api\/start\/init\? 'delpaths([["result", "data", "search_ad"], ["result", "data", "center_ads"], ["result", "data", "banner_new_tagid"], ["result", "data", "ad_hasAddScreenParam"], ["result", "data", "us_trade"], ["result", "data", "open_account"], ["result", "data", "us_hq_trade"]])'
+http-response-jq (?i)^https:\/\/(newscj\.xincai\.com|news\.cj\.sina\.cn)\/app\/v1\/feed\? '.data.feed.data |= [.[] | select((.author // "") != "")]'
+
+[Map Local]
+(?i)^https:\/\/news\.cj\.sina\.cn\/search\/tips\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
+(?i)^https:\/\/search\.cj\.sina\.cn\/stock\/get_index_new\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
+(?i)^https:\/\/news\.cj\.sina\.cn\/search\/tips\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
+(?i)^https:\/\/recommend\.cj\.sina\.cn\/app\/v2\/search\/discovery$ data-type=text data="{}" header="Content-Type:application/json" status-code=200
+(?i)^https:\/\/quotes\.sina\.com\.cn\/cn\/api\/openapi\.php\/PriceChangeService\.getSearchList\? data-type=text data="{}" header="Content-Type:application/json" status-code=200
+
+[MITM]
+hostname = %APPEND% app.cj.sina.com.cn, news.cj.sina.cn, search.cj.sina.cn, recommend.cj.sina.cn, quotes.sina.com.cn, newscj.xincai.com

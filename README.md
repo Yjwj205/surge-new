@@ -305,7 +305,7 @@ https://raw.githubusercontent.com/Yjwj205/surge-new/main/modules/<文件名>.sgm
 | [转转去广告](https://raw.githubusercontent.com/Yjwj205/surge-new/main/modules/ZhuanZhuan_remove_ads.sgmodule) | 移除开屏广告、应用内悬浮窗、信息流推广、商品推荐、首页弹窗，精简我的页面。 | 0 | 0 | 16 |
 | [迅雷去广告](https://raw.githubusercontent.com/Yjwj205/surge-new/main/modules/XunLei_remove_ads.sgmodule) | 移除开屏广告、首页横幅广告、左上角广告入口，精简我的页面。 | 0 | 0 | 2 |
 | [配音秀去广告](https://raw.githubusercontent.com/Yjwj205/surge-new/main/modules/DubbingShow_remove_ads.sgmodule) | 移除开屏广告、弹窗、横幅、各类关注推荐。 | 0 | 1 | 4 |
-| [酷安去广告](https://raw.githubusercontent.com/Yjwj205/surge-new/main/modules/CoolApk_remove_ads.sgmodule) | 过滤酷安广告 | 0 | 0 | 7 |
+| [酷安去广告分支修改版](https://raw.githubusercontent.com/Yjwj205/surge-new/main/modules/CoolApk_remove_ads.sgmodule) | 过滤酷安广告 | 0 | 0 | 7 |
 | [酷我音乐去广告](https://raw.githubusercontent.com/Yjwj205/surge-new/main/modules/Kuwo_remove_ads.sgmodule) | 移除开屏广告、各类弹窗、悬浮窗、各类横幅广告、信息流广告、歌词评论区广告和播放器界面广告，精… | 10 | 0 | 4 |
 | [酷狗概念版去广告](https://raw.githubusercontent.com/Yjwj205/surge-new/main/modules/KuGouYouth_remove_ads.sgmodule) | 移除广告服务模块、播放器广告，精简乐库及搜索页面。 | 0 | 0 | 10 |
 | [酷狗铃声去广告](https://raw.githubusercontent.com/Yjwj205/surge-new/main/modules/KGRing_remove_ads.sgmodule) | 移除开屏广告，移除歌曲列表、播放器、搜索界面广告，移除悬浮广告和弹窗广告。 | 0 | 0 | 1 |

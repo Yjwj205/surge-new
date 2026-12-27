@@ -19,7 +19,6 @@ http-request ^https?:\/\/acs-m\.freshippo\.com\/ header-del X-Zstd
 
 [Body Rewrite]
 http-response-jq (?i)^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.render\.queryindexpage\/ 'if .data.pageType == "1" then .data.scenes |= [.[] | select(.bizCode == "three_row_circle")] else . end'
-http-response-jq (?i)^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.render\.querytabfeedstream\/ 'if .data.pageType == "5" then .data.scenes |= [.[] | select(.sceneType == "100028")] else . end'
 http-response-jq (?i)^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.render\.querychannelpage\/ 'if .data.pageType == "216" then .data.scenes |= [.[] | select(.bizCode | IN("shop_walk_top_picture", "shop_walk_shop_util", "shop_walk_bistro"))] else . end'
 http-response-jq (?i)^https:\/\/acs-m\.freshippo\.com\/gw\/(mtop\.wdk\.lbs\.location\.shopdecideapi\.decideformain|mtop\.wdk\.lbs\.location\.shopdecideapi\.decidebygeocode)\/ '.data.groupList |= [.[] | .ext.tabConfig |= (.normalTabList = (.normalTabList | [.[] | select(.code as $c | ["HOME", "CLASSIFY", "CART", "MY"] | any(. == $c))]) | .normalTabListB = (.normalTabListB | [.[] | select(.code as $c | ["HOME", "CLASSIFY", "CART", "MY"] | any(. == $c))]))]'
 
@@ -33,7 +32,7 @@ http-response-jq (?i)^https:\/\/acs-m\.freshippo\.com\/gw\/(mtop\.wdk\.lbs\.loca
 (?i)^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.fc\.recommend\.feedscommondservice\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
 
 [Script]
-盒马去广告 = type=http-response,pattern=^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.render\.(?:querymypage|querychannelfeedstream|querynoshopbanner)\/,requires-body=1,max-size=-1,timeout=15,script-path=https://raw.githubusercontent.com/Yjwj205/surge-new/main/scripts/JavaScript/Freshippo/Freeshippo.js,argument="隐藏会员卡={{{隐藏会员卡}}}&隐藏省钱卡={{{隐藏省钱卡}}}&隐藏常用工具栏={{{隐藏常用工具栏}}}"
+盒马去广告 = type=http-response,pattern=^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.(?:render\.(?:querysinglepage|queryindexpage|querysearchpage|querymypage|querytabfeedstream|queryChannelPage|querychannelfeedstream|querynoshopbanner)|sg\.querysinglescene)\/,requires-body=1,max-size=-1,timeout=15,script-path=https://raw.githubusercontent.com/Yjwj205/surge-new/main/scripts/JavaScript/Freshippo/Freeshippo.js,argument="隐藏会员卡={{{隐藏会员卡}}}&隐藏省钱卡={{{隐藏省钱卡}}}&隐藏常用工具栏={{{隐藏常用工具栏}}}"
 
 [MITM]
 hostname = %APPEND% acs-m.freshippo.com

@@ -4,7 +4,7 @@
 #!homepage=https://hub.kelee.one
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/MrHema.png
 #!category=去广告
-#!arguments=隐藏会员卡:true,隐藏省钱卡:true,隐藏常用工具栏:true
+#!arguments=隐藏会员卡:1,隐藏省钱卡:1,隐藏常用工具栏:1
 #!arguments-desc=我的页精简开关，关闭对应项可保留入口
 
 [Rule]

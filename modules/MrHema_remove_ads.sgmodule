@@ -1,9 +1,11 @@
 #!name=盒马去广告
-#!desc=移除开屏广告、首页信息流广告及推广、弹窗广告、悬浮挂件、商品及购物车推荐，精简首页/购物车/我的/频道/搜索页与底栏，并剥离 zstd/dictionary 压缩以确保响应体可被重写。
+#!desc=移除开屏广告、首页信息流广告及推广、弹窗广告、悬浮挂件、商品及购物车推荐，精简首页/购物车/频道/搜索页与底栏，我的页精简支持自定义开关，并剥离 zstd/dictionary 压缩以确保响应体可被重写。
 #!author=可莉🅥[https://github.com/luestr/ProxyResource/blob/main/README.md] · 杏九[https://t.me/XinG9102]
 #!homepage=https://hub.kelee.one
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/MrHema.png
 #!category=去广告
+#!arguments=隐藏会员卡:true,隐藏省钱卡:true,隐藏常用工具栏:true
+#!arguments-desc=我的页精简开关，关闭对应项可保留入口
 
 [Rule]
 AND,((DOMAIN,acs-m.freshippo.com),(PROTOCOL,UDP)),REJECT-NO-DROP
@@ -19,10 +21,7 @@ http-request ^https?:\/\/acs-m\.freshippo\.com\/ header-del X-Zstd
 http-response-jq (?i)^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.render\.queryindexpage\/ 'if .data.pageType == "1" then .data.scenes |= [.[] | select(.bizCode == "three_row_circle")] else . end'
 http-response-jq (?i)^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.render\.querytabfeedstream\/ 'if .data.pageType == "5" then .data.scenes |= [.[] | select(.sceneType == "100028")] else . end'
 http-response-jq (?i)^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.render\.querychannelpage\/ 'if .data.pageType == "216" then .data.scenes |= [.[] | select(.bizCode | IN("shop_walk_top_picture", "shop_walk_shop_util", "shop_walk_bistro"))] else . end'
-http-response-jq (?i)^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.render\.querymypage\/ '.data.scenes |= [.[] | select(.sceneType | IN("400029", "400005", "400010", "400002", "400004", "400015"))]'
 http-response-jq (?i)^https:\/\/acs-m\.freshippo\.com\/gw\/(mtop\.wdk\.lbs\.location\.shopdecideapi\.decideformain|mtop\.wdk\.lbs\.location\.shopdecideapi\.decidebygeocode)\/ '.data.groupList |= [.[] | .ext.tabConfig |= (.normalTabList = (.normalTabList | [.[] | select(.code as $c | ["HOME", "CLASSIFY", "CART", "MY"] | any(. == $c))]) | .normalTabListB = (.normalTabListB | [.[] | select(.code as $c | ["HOME", "CLASSIFY", "CART", "MY"] | any(. == $c))]))]'
-http-response-jq (?i)^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.render\.querychannelfeedstream\/ 'if .data.scenes then .data.scenes = [] else . end'
-http-response-jq (?i)^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.render\.querynoshopbanner\/ 'if .data.model then (.data.model.banners = [] | .data.empty = "true" | .data.successAndHasData = "false") else . end'
 
 [Map Local]
 (?i)^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.render\.querysinglepage\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
@@ -32,6 +31,9 @@ http-response-jq (?i)^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.render\.qu
 (?i)^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.sg\.querysinglescene\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.melon\.collocation\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
 (?i)^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.fc\.recommend\.feedscommondservice\/ data-type=text data="{}" header="Content-Type:application/json" status-code=200
+
+[Script]
+盒马去广告 = type=http-response,pattern=^https:\/\/acs-m\.freshippo\.com\/gw\/mtop\.wdk\.render\.(?:querymypage|querychannelfeedstream|querynoshopbanner)\/,requires-body=1,max-size=-1,timeout=15,script-path=https://raw.githubusercontent.com/Yjwj205/surge-new/main/scripts/JavaScript/Freshippo/Freeshippo.js,argument="隐藏会员卡={{{隐藏会员卡}}}&隐藏省钱卡={{{隐藏省钱卡}}}&隐藏常用工具栏={{{隐藏常用工具栏}}}"
 
 [MITM]
 hostname = %APPEND% acs-m.freshippo.com

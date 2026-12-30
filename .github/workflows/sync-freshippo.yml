@@ -1,0 +1,49 @@
+name: 同步盒马脚本（上游 杏九/Freshippo）
+
+# 每 6 小时检查上游 xingjiu29/Freshippo 的 Freeshippo.js：
+# 重新套用 Surge 版改造（参数键中文化），有变化就提交。
+# 也可以在本页手动 Run workflow。
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-freshippo
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 重建 Surge 版脚本
+        run: python3 scripts/JavaScript/Freshippo/sync.py
+
+      - name: 校验脚本语法
+        run: node --check scripts/JavaScript/Freshippo/Freeshippo.js
+
+      - name: 有变化就提交
+        run: |
+          if [ -z "$(git status --porcelain scripts/JavaScript/Freshippo/Freeshippo.js)" ]; then
+            echo "上游没有变化，跳过提交"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add scripts/JavaScript/Freshippo/Freeshippo.js
+          git commit -m "同步上游 Freeshippo.js（Surge 中文参数版重建）"
+          git push || { git pull -q --rebase && git push; }
